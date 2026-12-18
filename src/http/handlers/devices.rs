@@ -155,10 +155,7 @@ pub async fn update(mut device: Device, Valid(form): Valid<UpdateDevice>) -> lar
     Ok(redirect!(index).with("status", "Perangkat berhasil diperbarui."))
 }
 
-pub async fn destroy(
-    Authenticated(actor): Authenticated<User>,
-    device: Device,
-) -> laravel::Result<Redirect> {
+pub async fn destroy(Authenticated(actor): Authenticated<User>, device: Device) -> laravel::Result<Redirect> {
     actor.authorize(UserPolicy::manage_devices, ()).await?;
     device.delete().await?;
 

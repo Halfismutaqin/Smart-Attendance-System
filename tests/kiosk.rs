@@ -2,13 +2,12 @@ use std::io::Cursor;
 use std::sync::Arc;
 
 use app::models::{
-    Attendance, AttendanceEventType, AttendanceLog, AttendanceSchedule, AttendanceStatus,
-    FaceProfile, User, UserProfile,
+    Attendance, AttendanceEventType, AttendanceLog, AttendanceSchedule, AttendanceStatus, FaceProfile, User,
+    UserProfile,
 };
 use app::services::face_recognition::{
-    BoundingBox, DetectedFace, ExtractedFace, ExtractionOptions, FaceExtractorBackend,
-    FaceRecognitionError, FaceRecognitionService, QualityMetrics, l2_normalize,
-    validate_and_decode_image,
+    BoundingBox, DetectedFace, ExtractedFace, ExtractionOptions, FaceExtractorBackend, FaceRecognitionError,
+    FaceRecognitionService, QualityMetrics, l2_normalize, validate_and_decode_image,
 };
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
@@ -49,13 +48,7 @@ impl FaceExtractorBackend for KioskTestBackend {
                     height: 120.0,
                 },
                 score: 0.99,
-                landmarks: [
-                    (60.0, 60.0),
-                    (100.0, 60.0),
-                    (80.0, 85.0),
-                    (65.0, 110.0),
-                    (95.0, 110.0),
-                ],
+                landmarks: [(60.0, 60.0), (100.0, 60.0), (80.0, 85.0), (65.0, 110.0), (95.0, 110.0)],
             },
             embedding: l2_normalize(vec),
             quality: QualityMetrics {
@@ -84,13 +77,9 @@ fn make_jpeg() -> Vec<u8> {
 }
 
 #[laravel::test]
-async fn tablet_kiosk_works_without_login_and_auto_detects_face(
-    app: Application,
-) -> laravel::Result<()> {
+async fn tablet_kiosk_works_without_login_and_auto_detects_face(app: Application) -> laravel::Result<()> {
     let _disk = storage::fake("local")?;
-    let instant = civil::date(2026, 12, 17)
-        .at(8, 0, 0, 0)
-        .in_tz("Asia/Jakarta")?;
+    let instant = civil::date(2026, 12, 17).at(8, 0, 0, 0).in_tz("Asia/Jakarta")?;
     app.travel_to(instant);
 
     let employee = create!(User::factory() {
@@ -169,9 +158,7 @@ async fn tablet_kiosk_works_without_login_and_auto_detects_face(
 
     // 3. Person steps in front of tablet camera -> automatically recognized & checked in (no login)
     app.swap(FaceRecognitionService::with_backend(
-        Arc::new(KioskTestBackend {
-            embedding: Some(emb),
-        }),
+        Arc::new(KioskTestBackend { embedding: Some(emb) }),
         2,
     ));
     app.post("/kiosk/scan")

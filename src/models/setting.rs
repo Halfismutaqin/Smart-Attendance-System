@@ -23,37 +23,25 @@ pub struct Setting {
 
 impl Setting {
     pub async fn get_string(key: &str, default: &str) -> laravel::Result<String> {
-        let value = Self::query()
-            .filter(Self::key.eq(key))
-            .value(Self::value)
-            .await?;
+        let value = Self::query().filter(Self::key.eq(key)).value(Self::value).await?;
 
         Ok(value.unwrap_or_else(|| default.to_owned()))
     }
 
     pub async fn get_f64(key: &str, default: f64) -> laravel::Result<f64> {
-        let value = Self::query()
-            .filter(Self::key.eq(key))
-            .value(Self::value)
-            .await?;
+        let value = Self::query().filter(Self::key.eq(key)).value(Self::value).await?;
 
         Ok(value.and_then(|v| v.parse::<f64>().ok()).unwrap_or(default))
     }
 
     pub async fn get_i64(key: &str, default: i64) -> laravel::Result<i64> {
-        let value = Self::query()
-            .filter(Self::key.eq(key))
-            .value(Self::value)
-            .await?;
+        let value = Self::query().filter(Self::key.eq(key)).value(Self::value).await?;
 
         Ok(value.and_then(|v| v.parse::<i64>().ok()).unwrap_or(default))
     }
 
     pub async fn get_bool(key: &str, default: bool) -> laravel::Result<bool> {
-        let value = Self::query()
-            .filter(Self::key.eq(key))
-            .value(Self::value)
-            .await?;
+        let value = Self::query().filter(Self::key.eq(key)).value(Self::value).await?;
 
         Ok(value.and_then(|v| v.parse::<bool>().ok()).unwrap_or(default))
     }

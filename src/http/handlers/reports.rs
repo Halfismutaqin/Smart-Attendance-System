@@ -55,11 +55,7 @@ async fn resolve_date_range(filters: &ReportFilters) -> laravel::Result<(String,
     Ok(("monthly".to_owned(), start, end))
 }
 
-async fn build_recap(
-    start: Date,
-    end: Date,
-    department: Option<&str>,
-) -> laravel::Result<Vec<UserAttendanceRecap>> {
+async fn build_recap(start: Date, end: Date, department: Option<&str>) -> laravel::Result<Vec<UserAttendanceRecap>> {
     let mut users = User::query()
         .with(User::profile)
         .filter(User::is_active.eq(true))
@@ -86,19 +82,13 @@ async fn build_recap(
 
     let mut recaps = Vec::with_capacity(users.len());
     for user in users {
-        let user_rows: Vec<&Attendance> = attendances
-            .iter()
-            .filter(|a| a.user_id == user.id)
-            .collect();
+        let user_rows: Vec<&Attendance> = attendances.iter().filter(|a| a.user_id == user.id).collect();
 
         let present_days = user_rows
             .iter()
             .filter(|a| a.status == AttendanceStatus::Present)
             .count();
-        let late_days = user_rows
-            .iter()
-            .filter(|a| a.status == AttendanceStatus::Late)
-            .count();
+        let late_days = user_rows.iter().filter(|a| a.status == AttendanceStatus::Late).count();
         let total_late_minutes: i32 = user_rows.iter().map(|a| a.late_minutes).sum();
         let absent_days = total_days.saturating_sub(present_days + late_days);
 
@@ -167,9 +157,8 @@ pub async fn export(
     let (period, start, end) = resolve_date_range(&filters).await?;
     let recaps = build_recap(start, end, filters.department.as_deref()).await?;
 
-    let mut csv = String::from(
-        "Nomor Induk,Nama Lengkap,Departemen,Jabatan,Hadir,Terlambat,Tidak Hadir,Total Menit Terlambat\n",
-    );
+    let mut csv =
+        String::from("Nomor Induk,Nama Lengkap,Departemen,Jabatan,Hadir,Terlambat,Tidak Hadir,Total Menit Terlambat\n");
 
     for row in recaps {
         csv.push_str(&format!(

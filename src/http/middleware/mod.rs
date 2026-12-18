@@ -9,11 +9,7 @@ use crate::models::User;
 pub use handle_inertia_requests::HandleInertiaRequests;
 
 #[middleware]
-pub async fn ensure_active_user(
-    auth: Auth<User>,
-    request: Request,
-    next: Next,
-) -> laravel::Result<Response> {
+pub async fn ensure_active_user(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
     if let Some(user) = auth.user().await?
         && !user.is_active
     {
@@ -25,11 +21,7 @@ pub async fn ensure_active_user(
 }
 
 #[middleware]
-pub async fn require_admin(
-    auth: Auth<User>,
-    request: Request,
-    next: Next,
-) -> laravel::Result<Response> {
+pub async fn require_admin(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
     let Some(user) = auth.user().await? else {
         laravel::abort!(401);
     };
@@ -42,11 +34,7 @@ pub async fn require_admin(
 }
 
 #[middleware]
-pub async fn require_manager(
-    auth: Auth<User>,
-    request: Request,
-    next: Next,
-) -> laravel::Result<Response> {
+pub async fn require_manager(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
     let Some(user) = auth.user().await? else {
         laravel::abort!(401);
     };

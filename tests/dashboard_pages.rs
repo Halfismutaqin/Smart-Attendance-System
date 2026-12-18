@@ -35,11 +35,15 @@ async fn regular_employee_is_forbidden_from_admin_pages(app: Application) -> lar
     app.get("/dashboard").acting_as(&employee).await.assert_ok();
     app.get("/attendance").acting_as(&employee).await.assert_ok();
 
-    for restricted in ["/users", "/face-registration", "/schedules", "/devices", "/reports", "/settings"] {
-        app.get(restricted)
-            .acting_as(&employee)
-            .await
-            .assert_forbidden();
+    for restricted in [
+        "/users",
+        "/face-registration",
+        "/schedules",
+        "/devices",
+        "/reports",
+        "/settings",
+    ] {
+        app.get(restricted).acting_as(&employee).await.assert_forbidden();
     }
 
     Ok(())

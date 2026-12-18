@@ -3,9 +3,7 @@ use app::models::{Device, DeviceApiKey, DeviceLog, DeviceStatus, User};
 use laravel::testing::prelude::*;
 
 #[laravel::test]
-async fn admin_can_register_device_and_authenticate_heartbeat(
-    app: Application,
-) -> laravel::Result<()> {
+async fn admin_can_register_device_and_authenticate_heartbeat(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
 
     app.post("/devices")

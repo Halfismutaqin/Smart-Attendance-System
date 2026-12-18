@@ -3,9 +3,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use serde::Serialize;
 
-use crate::models::{
-    Attendance, AttendanceLog, AttendanceStatus, Device, DeviceStatus, Setting, User,
-};
+use crate::models::{Attendance, AttendanceLog, AttendanceStatus, Device, DeviceStatus, Setting, User};
 
 #[derive(Serialize)]
 struct DailyTrendPoint {
@@ -20,9 +18,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
     let tz_name = Setting::get_string("attendance_timezone", "Asia/Jakarta").await?;
     let offline_after = Setting::get_i64("device_offline_after_seconds", 180).await?;
     let now = laravel::now();
-    let local_now = now
-        .in_tz(&tz_name)
-        .unwrap_or_else(|_| now.clone());
+    let local_now = now.in_tz(&tz_name).unwrap_or_else(|_| now.clone());
     let today = local_now.date();
 
     let total_users = User::query().filter(User::is_active.eq(true)).count().await? as usize;
@@ -36,10 +32,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
         .iter()
         .filter(|a| a.status == AttendanceStatus::Present)
         .count();
-    let today_late = today_rows
-        .iter()
-        .filter(|a| a.status == AttendanceStatus::Late)
-        .count();
+    let today_late = today_rows.iter().filter(|a| a.status == AttendanceStatus::Late).count();
     let attended_today = today_present + today_late;
     let today_absent = total_users.saturating_sub(attended_today);
 

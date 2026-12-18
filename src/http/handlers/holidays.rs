@@ -35,10 +35,7 @@ pub async fn store(Valid(form): Valid<StoreHoliday>) -> laravel::Result<Redirect
     Ok(redirect!(schedules::index).with("status", "Hari libur berhasil ditambahkan."))
 }
 
-pub async fn destroy(
-    Authenticated(actor): Authenticated<User>,
-    holiday: Holiday,
-) -> laravel::Result<Redirect> {
+pub async fn destroy(Authenticated(actor): Authenticated<User>, holiday: Holiday) -> laravel::Result<Redirect> {
     actor.authorize(UserPolicy::manage_schedules, ()).await?;
     holiday.delete().await?;
 

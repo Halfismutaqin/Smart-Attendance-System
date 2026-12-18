@@ -65,7 +65,10 @@ pub async fn authenticate_device(
         }
         let matches: bool = key.key_hash.as_bytes().ct_eq(provided_hash.as_bytes()).into();
         if matches {
-            update!(key { last_used_at: Some(now) }).await?;
+            update!(key {
+                last_used_at: Some(now)
+            })
+            .await?;
             return Ok(Some((device, key)));
         }
     }

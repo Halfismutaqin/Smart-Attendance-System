@@ -3,10 +3,9 @@ use std::sync::Arc;
 
 use app::models::{FaceProfile, FaceSample, User};
 use app::services::face_recognition::{
-    BoundingBox, DetectedFace, ExtractedFace, ExtractionOptions, FaceExtractorBackend,
-    FaceRecognitionError, FaceRecognitionService, MatchCandidate, QualityMetrics,
-    align_face_112x112, compute_centroid, cosine_similarity, evaluate_passive_quality,
-    find_best_match, l2_normalize, validate_and_decode_image,
+    BoundingBox, DetectedFace, ExtractedFace, ExtractionOptions, FaceExtractorBackend, FaceRecognitionError,
+    FaceRecognitionService, MatchCandidate, QualityMetrics, align_face_112x112, compute_centroid, cosine_similarity,
+    evaluate_passive_quality, find_best_match, l2_normalize, validate_and_decode_image,
 };
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
@@ -172,9 +171,7 @@ fn cosine_similarity_centroid_and_model_version_matching_work() {
 }
 
 #[laravel::test]
-async fn admin_can_register_reregister_and_delete_user_face_biometrics(
-    app: Application,
-) -> laravel::Result<()> {
+async fn admin_can_register_reregister_and_delete_user_face_biometrics(app: Application) -> laravel::Result<()> {
     let _disk = storage::fake("local")?;
     let admin = User::factory().admin().create().await?;
     let employee = User::factory().create().await?;
@@ -186,10 +183,7 @@ async fn admin_can_register_reregister_and_delete_user_face_biometrics(
     };
     app.swap(FaceRecognitionService::with_backend(Arc::new(stub), 2));
 
-    let sample_b64 = format!(
-        "data:image/jpeg;base64,{}",
-        BASE64.encode(make_textured_jpeg(240, 240))
-    );
+    let sample_b64 = format!("data:image/jpeg;base64,{}", BASE64.encode(make_textured_jpeg(240, 240)));
 
     // Register with 2 webcam samples
     app.post(format!("/face-registration/{}", employee.id))
@@ -233,7 +227,11 @@ async fn admin_can_register_reregister_and_delete_user_face_biometrics(
         .await
         .assert_redirect_to("/face-registration");
 
-    assert!(FaceProfile::first_where(FaceProfile::user_id.eq(employee.id)).await?.is_none());
+    assert!(
+        FaceProfile::first_where(FaceProfile::user_id.eq(employee.id))
+            .await?
+            .is_none()
+    );
     assert_eq!(
         FaceSample::query()
             .filter(FaceSample::user_id.eq(employee.id))

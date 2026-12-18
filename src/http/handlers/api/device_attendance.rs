@@ -41,9 +41,7 @@ pub async fn store(
             .into_response());
     };
 
-    let Some((mut device, _key)) =
-        device_actions::authenticate_device(&form.device_id, raw_key).await?
-    else {
+    let Some((mut device, _key)) = device_actions::authenticate_device(&form.device_id, raw_key).await? else {
         if let Some(existing) = Device::first_where(Device::device_id.eq(&form.device_id)).await? {
             let _ = device_actions::record_device_log(
                 existing.id,
@@ -135,10 +133,7 @@ pub async fn store(
         device.id,
         if outcome.body.success { "info" } else { "warn" },
         "attendance_request",
-        &format!(
-            "Attendance status='{}': {}",
-            outcome.body.status, outcome.body.message
-        ),
+        &format!("Attendance status='{}': {}", outcome.body.status, outcome.body.message),
         None,
         Some(client_ip),
     )

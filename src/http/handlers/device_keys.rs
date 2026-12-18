@@ -13,11 +13,7 @@ pub struct StoreDeviceKey {
     pub name: String,
 }
 
-pub async fn store(
-    device: Device,
-    inertia: Inertia,
-    Valid(form): Valid<StoreDeviceKey>,
-) -> laravel::Result<Response> {
+pub async fn store(device: Device, inertia: Inertia, Valid(form): Valid<StoreDeviceKey>) -> laravel::Result<Response> {
     let generated = device_actions::generate_api_key(&device, &form.name).await?;
 
     device_actions::record_device_log(
@@ -39,15 +35,15 @@ pub async fn store(
                 "api_key": generated.plaintext,
             }),
         )
-        .flash("toast", "API key baru berhasil dibuat. Salin sekarang karena hanya ditampilkan sekali.")
+        .flash(
+            "toast",
+            "API key baru berhasil dibuat. Salin sekarang karena hanya ditampilkan sekali.",
+        )
         .back()
         .into_response())
 }
 
-pub async fn destroy(
-    Authenticated(actor): Authenticated<User>,
-    mut key: DeviceApiKey,
-) -> laravel::Result<Redirect> {
+pub async fn destroy(Authenticated(actor): Authenticated<User>, mut key: DeviceApiKey) -> laravel::Result<Redirect> {
     actor.authorize(UserPolicy::manage_devices, ()).await?;
 
     update!(key {

@@ -28,7 +28,11 @@ pub async fn index(
     let date_to = filters.date_to.unwrap_or(today);
 
     let mut query = Attendance::query()
-        .with((Attendance::user.with(User::profile), Attendance::device, Attendance::schedule))
+        .with((
+            Attendance::user.with(User::profile),
+            Attendance::device,
+            Attendance::schedule,
+        ))
         .filter(Attendance::attendance_date.ge(date_from))
         .filter(Attendance::attendance_date.le(date_to))
         .order_by(Attendance::attendance_date.desc())
@@ -48,8 +52,7 @@ pub async fn index(
         let needle = search.to_lowercase();
         records.retain(|row| {
             let user = &*row.user;
-            let name_match =
-                user.name.to_lowercase().contains(&needle) || user.email.to_lowercase().contains(&needle);
+            let name_match = user.name.to_lowercase().contains(&needle) || user.email.to_lowercase().contains(&needle);
             let profile_match = user.profile.as_ref().is_some_and(|p| {
                 p.full_name.to_lowercase().contains(&needle)
                     || p.employee_number.to_lowercase().contains(&needle)

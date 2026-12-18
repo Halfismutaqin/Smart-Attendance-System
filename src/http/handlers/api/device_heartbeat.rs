@@ -35,9 +35,7 @@ pub async fn store(input: ValidRequest<HeartbeatInput>) -> laravel::Result<Respo
             .into_response());
     };
 
-    let Some((mut device, _key)) =
-        device_actions::authenticate_device(&form.device_id, raw_key).await?
-    else {
+    let Some((mut device, _key)) = device_actions::authenticate_device(&form.device_id, raw_key).await? else {
         if let Some(existing) = Device::first_where(Device::device_id.eq(&form.device_id)).await? {
             let _ = device_actions::record_device_log(
                 existing.id,

@@ -5,9 +5,7 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::time::civil::{Date, Time};
 
-use crate::models::{
-    AttendanceSchedule, AttendanceScheduleAssignment, Holiday, User, UserPolicy,
-};
+use crate::models::{AttendanceSchedule, AttendanceScheduleAssignment, Holiday, User, UserPolicy};
 
 #[laravel::input]
 #[validate(authorize(UserPolicy::manage_schedules))]
@@ -89,10 +87,7 @@ pub async fn index(Authenticated(actor): Authenticated<User>) -> laravel::Result
         .get()
         .await?;
 
-    let holidays = Holiday::query()
-        .order_by(Holiday::holiday_date.desc())
-        .get()
-        .await?;
+    let holidays = Holiday::query().order_by(Holiday::holiday_date.desc()).get().await?;
 
     let users = User::query()
         .with(User::profile)
@@ -143,10 +138,7 @@ pub async fn store(Valid(form): Valid<StoreSchedule>) -> laravel::Result<Redirec
     Ok(redirect!(index).with("status", "Jadwal absensi berhasil ditambahkan."))
 }
 
-pub async fn update(
-    mut schedule: AttendanceSchedule,
-    Valid(form): Valid<UpdateSchedule>,
-) -> laravel::Result<Redirect> {
+pub async fn update(mut schedule: AttendanceSchedule, Valid(form): Valid<UpdateSchedule>) -> laravel::Result<Redirect> {
     db::transaction(async |_| {
         if form.is_default {
             db::query!("UPDATE attendance_schedules SET is_default = false")

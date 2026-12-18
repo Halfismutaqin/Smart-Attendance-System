@@ -8,13 +8,11 @@ use serde::Serialize;
 use serde_json::json;
 
 use crate::models::{
-    Attendance, AttendanceEventType, AttendanceLog, AttendanceSchedule,
-    AttendanceScheduleAssignment, AttendanceStatus, Device, FaceProfile, Holiday, Setting, User,
-    UserProfile,
+    Attendance, AttendanceEventType, AttendanceLog, AttendanceSchedule, AttendanceScheduleAssignment, AttendanceStatus,
+    Device, FaceProfile, Holiday, Setting, User, UserProfile,
 };
 use crate::services::face_recognition::{
-    ExtractionOptions, FaceRecognitionError, FaceRecognitionService, MatchCandidate,
-    find_best_match,
+    ExtractionOptions, FaceRecognitionError, FaceRecognitionService, MatchCandidate, find_best_match,
 };
 
 #[derive(Debug, Serialize)]
@@ -42,10 +40,7 @@ pub struct AttendanceProcessResult {
     pub body: DeviceAttendanceResponse,
 }
 
-pub async fn resolve_schedule_for_user(
-    user_id: i64,
-    date: Date,
-) -> laravel::Result<Option<AttendanceSchedule>> {
+pub async fn resolve_schedule_for_user(user_id: i64, date: Date) -> laravel::Result<Option<AttendanceSchedule>> {
     let assignments = AttendanceScheduleAssignment::query()
         .with(AttendanceScheduleAssignment::schedule)
         .filter(AttendanceScheduleAssignment::user_id.eq(user_id))
@@ -193,11 +188,9 @@ pub async fn process_capture_with_options(
                     StatusCode::UNPROCESSABLE_ENTITY,
                     "invalid_image",
                 ),
-                FaceRecognitionError::NoFaceDetected => (
-                    AttendanceEventType::NoFace,
-                    StatusCode::UNPROCESSABLE_ENTITY,
-                    "no_face",
-                ),
+                FaceRecognitionError::NoFaceDetected => {
+                    (AttendanceEventType::NoFace, StatusCode::UNPROCESSABLE_ENTITY, "no_face")
+                }
                 FaceRecognitionError::MultipleFacesDetected(_) => (
                     AttendanceEventType::MultipleFaces,
                     StatusCode::UNPROCESSABLE_ENTITY,
@@ -208,8 +201,7 @@ pub async fn process_capture_with_options(
                     StatusCode::UNPROCESSABLE_ENTITY,
                     "liveness_failed",
                 ),
-                FaceRecognitionError::ModelUnavailable(_)
-                | FaceRecognitionError::InferenceFailed(_) => (
+                FaceRecognitionError::ModelUnavailable(_) | FaceRecognitionError::InferenceFailed(_) => (
                     AttendanceEventType::Error,
                     StatusCode::SERVICE_UNAVAILABLE,
                     "engine_error",
@@ -262,12 +254,7 @@ pub async fn process_capture_with_options(
         })
         .collect();
 
-    let Some(matched) = find_best_match(
-        &extracted.embedding,
-        &extracted.model_version,
-        &candidates,
-        threshold,
-    ) else {
+    let Some(matched) = find_best_match(&extracted.embedding, &extracted.model_version, &candidates, threshold) else {
         let local_zoned = to_zoned(captured_at, &tz_name);
         let proof_path = format!(
             "attendance/{}/unknown_{}_{}.jpg",
@@ -441,10 +428,7 @@ pub async fn process_capture_with_options(
                 // Check-In flow
                 let check_in_start_sec = time_to_seconds(schedule.check_in_start);
                 if local_seconds < check_in_start_sec {
-                    let msg = format!(
-                        "Belum memasuki waktu check-in (mulai {}).",
-                        schedule.check_in_start
-                    );
+                    let msg = format!("Belum memasuki waktu check-in (mulai {}).", schedule.check_in_start);
                     create!(AttendanceLog {
                         idempotency_key: idempotency_key.clone(),
                         device_id: Some(device.id),
@@ -700,9 +684,8 @@ pub async fn process_capture_with_options(
 }
 
 fn to_zoned(ts: Timestamp, tz_name: &str) -> ZonedDateTime {
-    ts.in_tz(tz_name).unwrap_or_else(|_| {
-        ts.in_tz("UTC").expect("UTC timezone available")
-    })
+    ts.in_tz(tz_name)
+        .unwrap_or_else(|_| ts.in_tz("UTC").expect("UTC timezone available"))
 }
 
 fn format_status(status: AttendanceStatus) -> String {

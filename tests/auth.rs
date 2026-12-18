@@ -20,9 +20,7 @@ async fn active_users_can_log_in_and_out(app: Application) -> laravel::Result<()
         .form([("email", "admin@example.com"), ("password", "secret-password")])
         .await;
 
-    login
-        .assert_redirect_to("/dashboard")
-        .assert_authenticated_as(&user);
+    login.assert_redirect_to("/dashboard").assert_authenticated_as(&user);
 
     app.get("/dashboard")
         .with_cookies_from(&login)
@@ -58,10 +56,26 @@ async fn inactive_users_cannot_log_in(app: Application) -> laravel::Result<()> {
 async fn database_seeder_populates_baseline_records(app: Application) -> laravel::Result<()> {
     app.seed(app::seeders::database).await;
 
-    assert!(User::first_where(User::email.eq("admin@smartattendance.local")).await?.is_some());
-    assert!(UserProfile::first_where(UserProfile::employee_number.eq("ADM-001")).await?.is_some());
-    assert!(AttendanceSchedule::first_where(AttendanceSchedule::code.eq("REG-01")).await?.is_some());
-    assert!(Device::first_where(Device::device_id.eq("ESP32-CAM-001")).await?.is_some());
+    assert!(
+        User::first_where(User::email.eq("admin@smartattendance.local"))
+            .await?
+            .is_some()
+    );
+    assert!(
+        UserProfile::first_where(UserProfile::employee_number.eq("ADM-001"))
+            .await?
+            .is_some()
+    );
+    assert!(
+        AttendanceSchedule::first_where(AttendanceSchedule::code.eq("REG-01"))
+            .await?
+            .is_some()
+    );
+    assert!(
+        Device::first_where(Device::device_id.eq("ESP32-CAM-001"))
+            .await?
+            .is_some()
+    );
     assert!(Setting::get_f64("face_similarity_threshold", 0.0).await? > 0.0);
 
     Ok(())

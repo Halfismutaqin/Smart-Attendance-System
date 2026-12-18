@@ -14,8 +14,7 @@ use serde_json::json;
 use crate::actions::attendance as attendance_actions;
 use crate::http::handlers::attendance as attendance_handlers;
 use crate::models::{
-    Attendance, AttendanceEventType, AttendanceLog, AttendanceStatus, Device, DeviceStatus,
-    Setting, User, UserPolicy,
+    Attendance, AttendanceEventType, AttendanceLog, AttendanceStatus, Device, DeviceStatus, Setting, User, UserPolicy,
 };
 use crate::services::face_recognition::FaceRecognitionService;
 
@@ -99,10 +98,7 @@ pub async fn scan(
         file.bytes().await?.to_vec()
     } else if let Some(encoded) = form.image_base64 {
         let trimmed = encoded.trim();
-        let payload = trimmed
-            .split_once(",")
-            .map(|(_, b64)| b64)
-            .unwrap_or(trimmed);
+        let payload = trimmed.split_once(",").map(|(_, b64)| b64).unwrap_or(trimmed);
         match BASE64.decode(payload) {
             Ok(bytes) => bytes,
             Err(_) => {
@@ -164,8 +160,7 @@ pub async fn manual_store(
     }
 
     let now = laravel::now().timestamp();
-    let schedule =
-        attendance_actions::resolve_schedule_for_user(target.id, form.attendance_date).await?;
+    let schedule = attendance_actions::resolve_schedule_for_user(target.id, form.attendance_date).await?;
 
     db::transaction(async |_| {
         let existing = Attendance::query()
@@ -174,12 +169,10 @@ pub async fn manual_store(
             .first()
             .await?;
 
-        let note_text = form.notes.clone().or_else(|| {
-            Some(format!(
-                "Absen manual oleh {} ({})",
-                actor.name, form.action_type
-            ))
-        });
+        let note_text = form
+            .notes
+            .clone()
+            .or_else(|| Some(format!("Absen manual oleh {} ({})", actor.name, form.action_type)));
 
         match form.action_type.as_str() {
             "check_in" => {
@@ -225,9 +218,7 @@ pub async fn manual_store(
                     model_version: Some("manual".to_owned()),
                     captured_at: now,
                     proof_image_path: Option::<String>::None,
-                    request_metadata: Some(
-                        json!({ "manual_by": actor.id, "actor_name": actor.name }),
-                    ),
+                    request_metadata: Some(json!({ "manual_by": actor.id, "actor_name": actor.name }),),
                     message: format!("Check-in manual oleh {}.", actor.name),
                 })
                 .await?;
@@ -273,9 +264,7 @@ pub async fn manual_store(
                     model_version: Some("manual".to_owned()),
                     captured_at: now,
                     proof_image_path: Option::<String>::None,
-                    request_metadata: Some(
-                        json!({ "manual_by": actor.id, "actor_name": actor.name }),
-                    ),
+                    request_metadata: Some(json!({ "manual_by": actor.id, "actor_name": actor.name }),),
                     message: format!("Check-out manual oleh {}.", actor.name),
                 })
                 .await?;

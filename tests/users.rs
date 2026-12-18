@@ -83,7 +83,11 @@ async fn non_admin_employees_cannot_create_users(app: Application) -> laravel::R
         .await
         .assert_forbidden();
 
-    assert!(User::first_where(User::email.eq("blocked@example.com")).await?.is_none());
+    assert!(
+        User::first_where(User::email.eq("blocked@example.com"))
+            .await?
+            .is_none()
+    );
 
     Ok(())
 }

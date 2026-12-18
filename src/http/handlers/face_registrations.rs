@@ -11,9 +11,7 @@ use laravel::validation::invalid;
 use serde_json::json;
 
 use crate::models::{FaceProfile, FaceSample, Setting, User, UserPolicy};
-use crate::services::face_recognition::{
-    ExtractionOptions, FaceRecognitionService, compute_centroid,
-};
+use crate::services::face_recognition::{ExtractionOptions, FaceRecognitionService, compute_centroid};
 
 #[laravel::input]
 #[validate(authorize(UserPolicy::manage_biometrics))]
@@ -35,8 +33,7 @@ pub async fn index(
         .get()
         .await?;
 
-    let active_model_version =
-        Setting::get_string("face_model_version", &face_service.model_version()).await?;
+    let active_model_version = Setting::get_string("face_model_version", &face_service.model_version()).await?;
 
     Ok(inertia::render(
         "FaceRegistration/Index",
@@ -67,10 +64,7 @@ pub async fn store(
             if trimmed.is_empty() {
                 continue;
             }
-            let payload = trimmed
-                .split_once(",")
-                .map(|(_, b64)| b64)
-                .unwrap_or(trimmed);
+            let payload = trimmed.split_once(",").map(|(_, b64)| b64).unwrap_or(trimmed);
             let Ok(decoded) = BASE64.decode(payload) else {
                 invalid!(samples_base64 => "Format gambar base64 tidak valid.");
             };
@@ -95,10 +89,7 @@ pub async fn store(
 
     let mut extracted_samples = Vec::with_capacity(raw_samples.len());
     for (idx, bytes) in raw_samples.into_iter().enumerate() {
-        let extracted = match face_service
-            .extract_face(bytes.clone(), options.clone())
-            .await
-        {
+        let extracted = match face_service.extract_face(bytes.clone(), options.clone()).await {
             Ok(ext) => ext,
             Err(err) => {
                 let message = format!("Sampel #{}: {err}", idx + 1);
@@ -108,10 +99,7 @@ pub async fn store(
         extracted_samples.push((bytes, extracted));
     }
 
-    let embeddings: Vec<Vec<f32>> = extracted_samples
-        .iter()
-        .map(|(_, ext)| ext.embedding.clone())
-        .collect();
+    let embeddings: Vec<Vec<f32>> = extracted_samples.iter().map(|(_, ext)| ext.embedding.clone()).collect();
 
     let Some(centroid) = compute_centroid(&embeddings) else {
         invalid!(samples => "Gagal menghitung rata-rata embedding wajah.");
@@ -185,10 +173,7 @@ pub async fn store(
     ))
 }
 
-pub async fn destroy(
-    Authenticated(actor): Authenticated<User>,
-    user: User,
-) -> laravel::Result<Redirect> {
+pub async fn destroy(Authenticated(actor): Authenticated<User>, user: User) -> laravel::Result<Redirect> {
     actor.authorize(UserPolicy::manage_biometrics, ()).await?;
 
     let sample_paths = FaceSample::query()

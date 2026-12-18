@@ -2,9 +2,7 @@ use laravel::db::seeder;
 use laravel::model::create;
 use laravel::time::civil::Time;
 
-use crate::models::{
-    AttendanceSchedule, Device, DeviceStatus, Setting, User, UserProfile, UserRole,
-};
+use crate::models::{AttendanceSchedule, Device, DeviceStatus, Setting, User, UserProfile, UserRole};
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {

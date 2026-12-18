@@ -93,8 +93,7 @@ pub async fn index(
     if let Some(search) = filters.search.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
         let needle = search.to_lowercase();
         users.retain(|u| {
-            let matches_user =
-                u.name.to_lowercase().contains(&needle) || u.email.to_lowercase().contains(&needle);
+            let matches_user = u.name.to_lowercase().contains(&needle) || u.email.to_lowercase().contains(&needle);
             let matches_profile = u.profile.as_ref().is_some_and(|p| {
                 p.full_name.to_lowercase().contains(&needle)
                     || p.employee_number.to_lowercase().contains(&needle)
@@ -179,8 +178,7 @@ pub async fn update(mut user: User, Valid(form): Valid<UpdateUser>) -> laravel::
         laravel::validation::invalid!(email => "Email sudah digunakan pengguna lain.");
     }
 
-    if let Some(existing_emp) =
-        UserProfile::first_where(UserProfile::employee_number.eq(&form.employee_number)).await?
+    if let Some(existing_emp) = UserProfile::first_where(UserProfile::employee_number.eq(&form.employee_number)).await?
         && existing_emp.user_id != user.id
     {
         laravel::validation::invalid!(employee_number => "Nomor induk sudah digunakan pengguna lain.");
@@ -204,8 +202,7 @@ pub async fn update(mut user: User, Valid(form): Valid<UpdateUser>) -> laravel::
             update!(user { password }).await?;
         }
 
-        if let Some(mut profile) = UserProfile::first_where(UserProfile::user_id.eq(user.id)).await?
-        {
+        if let Some(mut profile) = UserProfile::first_where(UserProfile::user_id.eq(user.id)).await? {
             let avatar_path = new_avatar.clone().or_else(|| profile.avatar_path.clone());
             update!(profile {
                 employee_number: &form.employee_number,
@@ -236,10 +233,7 @@ pub async fn update(mut user: User, Valid(form): Valid<UpdateUser>) -> laravel::
     Ok(redirect!(index).with("status", "Data pengguna berhasil diperbarui."))
 }
 
-pub async fn destroy(
-    Authenticated(actor): Authenticated<User>,
-    user: User,
-) -> laravel::Result<Redirect> {
+pub async fn destroy(Authenticated(actor): Authenticated<User>, user: User) -> laravel::Result<Redirect> {
     actor.authorize(UserPolicy::delete, &user).await?;
 
     let sample_paths = FaceSample::query()

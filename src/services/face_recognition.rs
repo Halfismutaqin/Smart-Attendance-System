@@ -151,7 +151,11 @@ impl FaceRecognitionService {
             config.face_model_version.clone(),
             PathBuf::from(&config.face_detector_model_path),
             PathBuf::from(&config.face_recognizer_model_path),
-            config.ort_dylib_path.as_ref().filter(|s| !s.trim().is_empty()).map(PathBuf::from),
+            config
+                .ort_dylib_path
+                .as_ref()
+                .filter(|s| !s.trim().is_empty())
+                .map(PathBuf::from),
         );
 
         Self {
@@ -306,12 +310,8 @@ impl FaceExtractorBackend for OnnxFaceEngine {
         let sessions = self.ensure_loaded(&mut guard)?;
 
         let mut faces = match self.backend {
-            ModelBackend::YunetSface => {
-                detect_yunet(&mut sessions.detector, &rgb, options.detection_threshold)?
-            }
-            ModelBackend::ScrfdArcface => {
-                detect_scrfd(&mut sessions.detector, &rgb, options.detection_threshold)?
-            }
+            ModelBackend::YunetSface => detect_yunet(&mut sessions.detector, &rgb, options.detection_threshold)?,
+            ModelBackend::ScrfdArcface => detect_scrfd(&mut sessions.detector, &rgb, options.detection_threshold)?,
         };
 
         if faces.is_empty() {
@@ -368,19 +368,14 @@ pub fn validate_and_decode_image(bytes: &[u8]) -> Result<RgbImage, FaceRecogniti
         .map_err(|e| FaceRecognitionError::DecodeFailed(e.to_string()))?;
 
     let (w, h) = decoded.dimensions();
-    if !(MIN_IMAGE_DIM..=MAX_IMAGE_DIM).contains(&w) || !(MIN_IMAGE_DIM..=MAX_IMAGE_DIM).contains(&h)
-    {
+    if !(MIN_IMAGE_DIM..=MAX_IMAGE_DIM).contains(&w) || !(MIN_IMAGE_DIM..=MAX_IMAGE_DIM).contains(&h) {
         return Err(FaceRecognitionError::InvalidImageDimensions);
     }
 
     Ok(decoded.to_rgb8())
 }
 
-pub fn evaluate_passive_quality(
-    image: &RgbImage,
-    bbox: &BoundingBox,
-    min_sharpness: f64,
-) -> QualityMetrics {
+pub fn evaluate_passive_quality(image: &RgbImage, bbox: &BoundingBox, min_sharpness: f64) -> QualityMetrics {
     let (img_w, img_h) = image.dimensions();
     let x0 = (bbox.x.max(0.0) as u32).min(img_w.saturating_sub(1));
     let y0 = (bbox.y.max(0.0) as u32).min(img_h.saturating_sub(1));
@@ -557,8 +552,8 @@ fn detect_yunet(
         }
     }
 
-    let input_ref = TensorRef::from_array_view(&tensor)
-        .map_err(|e| FaceRecognitionError::InferenceFailed(e.to_string()))?;
+    let input_ref =
+        TensorRef::from_array_view(&tensor).map_err(|e| FaceRecognitionError::InferenceFailed(e.to_string()))?;
     let outputs = session
         .run(ort::inputs![input_ref])
         .map_err(|e| FaceRecognitionError::InferenceFailed(e.to_string()))?;
@@ -655,8 +650,8 @@ fn detect_scrfd(
         }
     }
 
-    let input_ref = TensorRef::from_array_view(&tensor)
-        .map_err(|e| FaceRecognitionError::InferenceFailed(e.to_string()))?;
+    let input_ref =
+        TensorRef::from_array_view(&tensor).map_err(|e| FaceRecognitionError::InferenceFailed(e.to_string()))?;
     let outputs = session
         .run(ort::inputs![input_ref])
         .map_err(|e| FaceRecognitionError::InferenceFailed(e.to_string()))?;
@@ -752,8 +747,8 @@ fn extract_embedding(
         }
     }
 
-    let input_ref = TensorRef::from_array_view(&tensor)
-        .map_err(|e| FaceRecognitionError::InferenceFailed(e.to_string()))?;
+    let input_ref =
+        TensorRef::from_array_view(&tensor).map_err(|e| FaceRecognitionError::InferenceFailed(e.to_string()))?;
     let outputs = session
         .run(ort::inputs![input_ref])
         .map_err(|e| FaceRecognitionError::InferenceFailed(e.to_string()))?;
@@ -799,11 +794,7 @@ pub fn bbox_iou(a: &BoundingBox, b: &BoundingBox) -> f32 {
     let inter = inter_w * inter_h;
     let union = a.width * a.height + b.width * b.height - inter;
 
-    if union <= 1e-6 {
-        0.0
-    } else {
-        inter / union
-    }
+    if union <= 1e-6 { 0.0 } else { inter / union }
 }
 
 pub fn l2_normalize(vector: &[f32]) -> Vec<f32> {
