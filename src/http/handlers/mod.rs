@@ -1,0 +1,14 @@
+pub mod api;
+pub mod attendance;
+pub mod auth;
+pub mod dashboard;
+pub mod device_keys;
+pub mod devices;
+pub mod face_registrations;
+pub mod holidays;
+pub mod kiosk;
+pub mod reports;
+pub mod schedules;
+pub mod settings;
+pub mod users;
+pub mod welcome;

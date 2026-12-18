@@ -1,0 +1,9 @@
+target/
+node_modules/
+storage/app/testing.sqlite*
+storage/app/private/*
+storage/logs/*
+.env
+.env.testing
+.git/
+firmware/.pio/
